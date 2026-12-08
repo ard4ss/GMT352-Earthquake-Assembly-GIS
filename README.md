@@ -48,3 +48,11 @@ Rapid urbanization and high building density in central districts of Ankara (spe
 3. **Network Accessibility Analysis:** The system shall compute pedestrian travel distances along the road network between residential buildings and the nearest available assembly area.
 4. **Deficit Identification:** The system shall identify buildings and neighborhoods located outside the 500-meter safe walking threshold or assigned to over-capacity assembly zones.
 5. **Status & Infrastructure Tracking:** The system shall record real-time operational status (e.g., *Active, Full, Damaged/Closed*) and essential facilities (water, electricity, sanitation, disability access) for each assembly area.
+
+---
+
+## 6. Literature Review (Scopus-Indexed Reference)
+* **Reference:** Gerdan, S., & Özdemir, E. (2022). *Evaluation of emergency assembly areas in terms of accessibility and capacity using GIS: A case study of Kocaeli, Türkiye.* International Journal of Disaster Risk Reduction, 77, 103064. (Indexed in Scopus).
+* **Key Findings & Utilization in System Design:**
+  1. **Network-Based Walking Threshold:** The study demonstrates that Euclidean buffer zones overestimate accessibility in dense urban fabrics; instead, a **500-meter pedestrian road-network distance** provides a realistic evacuation benchmark. This finding directly defines our spatial accessibility query threshold and road-network entity modeling.
+  2. **Per-Capita Area & Infrastructure Attributes:** The authors establish a minimum net area requirement of **$1.5\text{ m}^2/\text{person}$** alongside essential facility criteria (water, electricity, sanitation, and barrier-free access). These parameters are directly integrated as core attributes and capacity constraints in our `AssemblyArea` database entity.
