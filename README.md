@@ -56,3 +56,97 @@ Rapid urbanization and high building density in central districts of Ankara (spe
 * **Key Findings & Utilization in System Design:**
   1. **Network-Based Walking Threshold:** The study demonstrates that Euclidean buffer zones overestimate accessibility in dense urban fabrics; instead, a **500-meter pedestrian road-network distance** provides a realistic evacuation benchmark. This finding directly defines our spatial accessibility query threshold and road-network entity modeling.
   2. **Per-Capita Area & Infrastructure Attributes:** The authors establish a minimum net area requirement of **$1.5\text{ m}^2/\text{person}$** alongside essential facility criteria (water, electricity, sanitation, and barrier-free access). These parameters are directly integrated as core attributes and capacity constraints in our `AssemblyArea` database entity.
+
+---
+
+## 7. Mini-World Description & Stakeholders (Actors)
+The mini-world represents the post-earthquake emergency evacuation and assembly infrastructure of **Çankaya District, Ankara**. It models the spatial and operational relationships between administrative neighborhoods, residential buildings, pedestrian road segments, designated Emergency Assembly Areas (EAAs), municipal inspection teams, and citizens. After a seismic event, citizens evacuate residential buildings via the pedestrian road network toward the nearest suitable EAA. Each EAA has a physical polygon boundary, a maximum capacity calculated at **$1.5\text{ m}^2/\text{person}$**, basic utility infrastructure, and a dynamic operational status updated by field response teams.
+
+### Stakeholders & System Usage
+1. **Citizens (Evacuees):** Query the system to locate the nearest active assembly area within a 500-meter walking distance, check real-time occupancy status, and verify barrier-free (wheelchair/elderly) accessibility.
+2. **AFAD & Municipal Disaster Response Teams (Field Inspectors):** Conduct on-site assessments after an earthquake, update operational statuses (*Active, Full, Damaged/Closed*), and report infrastructure outages (water, electricity, sanitation).
+3. **Urban Planners & GIS Analysts (Decision Makers):** Analyze spatial coverage gaps, identify neighborhoods with per-capita area deficits, and propose new assembly zones in underserved areas.
+4. **System / Database Administrator:** Maintains spatial data integrity (EPSG:32636), updates OpenStreetMap road/building layers, and manages role-based access control.
+
+---
+
+## 8. System Requirements – II (Detailed Functional & Spatial Requirements)
+6. **Spatial Relationship Modeling:** The database shall maintain topological and spatial relationships between `Neighborhood` (Polygon), `Building` (Polygon), `RoadSegment` (LineString), and `AssemblyArea` (Polygon) entities.
+7. **Dynamic Occupancy Tracking:** The system shall track current evacuee counts against maximum capacity and automatically flag an assembly area as `Full` when occupancy reaches 100%.
+8. **Inspection & Audit Logging:** Every status or infrastructure change made by a `ResponseTeam` shall be logged in an `InspectionLog` entity with a timestamp and damage severity rating.
+9. **Multi-Criteria Filtering:** Users shall be able to filter assembly areas by operational status, remaining capacity, disability access, and utility availability.
+10. **Deficit Reporting:** The system shall aggregate building populations per neighborhood to compute neighborhood-level assembly capacity surplus or deficit.
+
+---
+
+## 9. Entity–Relationship (ER) Design (6 Entities)
+Our conceptual and logical database schema consists of **6 core entities** (exceeding the minimum 5-entity requirement):
+1. **`NEIGHBORHOOD`** (`neighborhood_id` PK, `name`, `total_population`, `area_sqm`, `geom` Polygon)
+2. **`BUILDING`** (`building_id` PK, `neighborhood_id` FK, `building_type`, `floor_count`, `estimated_residents`, `geom` Polygon)
+3. **`ROAD_SEGMENT`** (`road_id` PK, `road_name`, `road_type`, `length_m`, `is_accessible`, `geom` LineString)
+4. **`ASSEMBLY_AREA`** (`eaa_id` PK, `neighborhood_id` FK, `name`, `net_area_sqm`, `max_capacity`, `current_occupancy`, `status`, `has_water`, `has_electricity`, `disability_access`, `geom` Polygon)
+5. **`RESPONSE_TEAM`** (`team_id` PK, `team_code`, `agency_name`, `leader_name`, `contact_phone`, `assigned_zone`)
+6. **`INSPECTION_LOG`** (`log_id` PK, `eaa_id` FK, `team_id` FK, `inspection_time`, `reported_status`, `damage_level`, `notes`)
+
+```mermaid
+erDiagram
+    NEIGHBORHOOD ||--o{ BUILDING : contains
+    NEIGHBORHOOD ||--o{ ASSEMBLY_AREA : hosts
+    BUILDING }o--o{ ROAD_SEGMENT : connects_via
+    ASSEMBLY_AREA }o--o{ ROAD_SEGMENT : accessible_by
+    ASSEMBLY_AREA ||--o{ INSPECTION_LOG : evaluated_in
+    RESPONSE_TEAM ||--o{ INSPECTION_LOG : submits
+
+    NEIGHBORHOOD {
+        int neighborhood_id PK
+        string name
+        int total_population
+        float area_sqm
+        geometry geom
+    }
+    BUILDING {
+        int building_id PK
+        int neighborhood_id FK
+        string building_type
+        int floor_count
+        int estimated_residents
+        geometry geom
+    }
+    ROAD_SEGMENT {
+        int road_id PK
+        string road_name
+        string road_type
+        float length_m
+        boolean is_accessible
+        geometry geom
+    }
+    ASSEMBLY_AREA {
+        int eaa_id PK
+        int neighborhood_id FK
+        string name
+        float net_area_sqm
+        int max_capacity
+        int current_occupancy
+        string status
+        boolean has_water
+        boolean has_electricity
+        boolean disability_access
+        geometry geom
+    }
+    RESPONSE_TEAM {
+        int team_id PK
+        string team_code
+        string agency_name
+        string leader_name
+        string contact_phone
+        string assigned_zone
+    }
+    INSPECTION_LOG {
+        int log_id PK
+        int eaa_id FK
+        int team_id FK
+        timestamp inspection_time
+        string reported_status
+        string damage_level
+        string notes
+    }
