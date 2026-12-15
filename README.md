@@ -7,7 +7,7 @@
 
 ## 1. Project Schedule & Milestones
 - [x] **Week 1 (8 Dec):** GitHub repository setup, UN SDG investigation, Problem Definition, Legal/Ethical aspects, and Requirements – I.
-- [ ] **Week 2 (15 Dec):** Requirements – II, Mini-world & Actors, ER Diagram (min. 5 entities), and 3 UML Diagrams.
+- [x] **Week 2 (15 Dec):** Requirements – II, Mini-world & Actors, ER Diagram (min. 5 entities), and 3 UML Diagrams.
 - [ ] **Week 3 (22 Dec):** PostgreSQL/PostGIS database realization (200+ records per table), real-life dataset integration, and spatial SQL queries.
 - [ ] **Final (27 Dec):** Final report (max 10 pages) submission via `hadi`.
 
@@ -150,3 +150,17 @@ erDiagram
         string damage_level
         string notes
     }
+```
+---
+
+## 10. System Design Diagrams (UML)
+All high-resolution diagram files (`.png`) are stored in the [`diagrams/`](./diagrams) directory.
+
+### 10.1 Class Diagram
+![Class Diagram](./diagrams/class_diagram.png)
+
+### 10.2 State Machine Diagram (Assembly Area Lifecycle)
+![State Machine Diagram](./diagrams/state_machine_diagram.png)
+
+### 10.3 Use-Case Diagram
+![Use-Case Diagram](./diagrams/use_case_diagram.png)
