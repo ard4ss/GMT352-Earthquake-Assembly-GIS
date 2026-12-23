@@ -8,7 +8,7 @@
 ## 1. Project Schedule & Milestones
 - [x] **Week 1 (8 Dec):** GitHub repository setup, UN SDG investigation, Problem Definition, Legal/Ethical aspects, and Requirements – I.
 - [x] **Week 2 (15 Dec):** Requirements – II, Mini-world & Actors, ER Diagram (min. 5 entities), and 3 UML Diagrams.
-- [ ] **Week 3 (22 Dec):** PostgreSQL/PostGIS database realization (200+ records per table), real-life dataset integration, and spatial SQL queries.
+- [x] **Week 3 (22 Dec):** PostgreSQL/PostGIS database realization (200+ records per table), real-life dataset integration, and spatial SQL queries.
 - [ ] **Final (27 Dec):** Final report (max 10 pages) submission via `hadi`.
 
 ---
@@ -164,3 +164,30 @@ All high-resolution diagram files (`.png`) are stored in the [`diagrams/`](./dia
 
 ### 10.3 Use-Case Diagram
 ![Use-Case Diagram](./diagrams/use_case_diagram.png)
+
+## Database Design & Spatial Analysis (PostgreSQL / PostGIS)
+
+This project uses **PostgreSQL 17** with **PostGIS** (`EPSG:32636` - WGS 84 / UTM Zone 36N) to manage and analyze Emergency Assembly Areas (EAA) in Çankaya, Ankara.
+
+### Database Schema (`database/schema.sql`)
+The database consists of 7 tables with GiST spatial indexes:
+- `neighborhood` (200 records)
+- `building` (500 real OSM records)
+- `road_segment` (400 real OSM records)
+- `assembly_area` (250 real OSM park/open area records)
+- `response_team` (210 synthetic records)
+- `inspection_log` (250 synthetic records)
+- `system_parameters` (stores dynamic thresholds such as 500m walking distance)
+
+### Data Loading (`database/load_data.py`)
+Real-world OpenStreetMap (OSM) data for Çankaya, Ankara is automatically fetched and loaded using Python (`osmnx`, `geopandas`, `sqlalchemy`, `geoalchemy2`).
+
+### Spatial SQL Queries (`database/queries.sql`)
+Five spatial queries were implemented and tested in pgAdmin 4:
+1. Critical buildings located beyond the 500m walking distance (`ST_DWithin`).
+2. Nearest active assembly area and distance calculation (`ST_Distance`, `<->` KNN operator).
+3. Neighborhood-level capacity adequacy and deficit analysis (`ST_Intersects`).
+4. Priority intervention list based on inspection logs and damage levels (`ST_Centroid`, `ST_AsText`).
+5. Accessible assembly areas (water, electricity, disability access) and their 500m connected road network length.
+
+Query output screenshots are available in `database/screenshots/`.
